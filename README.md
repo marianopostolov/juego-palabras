@@ -29,10 +29,22 @@ docs/              Decisiones, licencias, sistema editorial
 ## Validar contenido
 
 ```bash
-npm run content:validate
+npm run content:validate   # necesita data/dicc.tsv (ver tools/dictionary/README.md)
 ```
 
-Sale con código 1 si hay errores. Los avisos no bloquean, pero alguien los tiene que leer.
+Sale con código 1 si hay errores y con 2 si falta el diccionario. Los avisos no bloquean, pero alguien los tiene que leer.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+26 pruebas del validador con un diccionario inventado (`tools/content/fixtures/`). Las 2 de integración con el diccionario real se saltean si `data/dicc.tsv` no existe.
+
+## Qué NO está en el repo, a propósito
+
+`data/` (diccionario generado con RLA-ES + frecuencias de wordfreq, CC BY-SA). Se regenera con `tools/dictionary/build.py`. Una prueba falla si aparece un archivo de datos no permitido o de más de 200 KB.
 
 ## Principios
 
