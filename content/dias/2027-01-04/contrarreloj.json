@@ -1,0 +1,39 @@
+{
+  "id": "cr-0001",
+  "disciplina": "contrarreloj",
+  "idioma": "es",
+  "contexto": "diaria",
+  "estado": "en-revision",
+  "fecha_programada": "2027-01-04",
+  "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+  "historial": [
+    { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" },
+    { "a": "en-revision", "fecha": "2026-12-19T18:05:00Z", "por": "validador" }
+  ],
+  "revisiones": [],
+  "notas_editoriales": "Definiciones redactadas desde cero (no copiadas de diccionarios). Dificultad no decreciente.",
+  "payload": {
+    "ejercicios": [
+      { "tipo": "anagrama", "letras": "JANARAN", "respuesta": "naranja", "dificultad": 1 },
+      { "tipo": "intrusa", "opciones": ["PERRO", "GATO", "CABALLO", "MESA"], "respuesta": "MESA", "explicacion": "Es el único que no es un animal.", "dificultad": 1 },
+      { "tipo": "definicion", "definicion": "Envase de vidrio o plástico con cuello angosto, usado para guardar bebidas.", "opciones": ["BOTELLA", "TAZA", "PLATO", "CUCHARA"], "respuesta": "BOTELLA", "dificultad": 1 },
+      { "tipo": "asociacion", "pista": "PINCEL", "opciones": ["PINTURA", "MARTILLO", "CUCHARA", "RELOJ"], "respuesta": "PINTURA", "dificultad": 1 },
+      { "tipo": "anagrama", "letras": "TAGORTU", "respuesta": "tortuga", "dificultad": 2 },
+      { "tipo": "intrusa", "opciones": ["LUNES", "MARTES", "ENERO", "JUEVES"], "respuesta": "ENERO", "explicacion": "Es un mes; los demás son días.", "dificultad": 2 },
+      { "tipo": "definicion", "definicion": "Aparato que indica la hora.", "opciones": ["RELOJ", "BRÚJULA", "TERMÓMETRO", "BALANZA"], "respuesta": "RELOJ", "dificultad": 2 },
+      { "tipo": "asociacion", "pista": "COLMENA", "opciones": ["ABEJA", "HORMIGA", "ARAÑA", "MOSCA"], "respuesta": "ABEJA", "dificultad": 2 },
+      { "tipo": "anagrama", "letras": "ZANMANA", "respuesta": "manzana", "dificultad": 2 },
+      { "tipo": "intrusa", "opciones": ["SOPRANO", "TENOR", "BARÍTONO", "VIOLÍN"], "respuesta": "VIOLÍN", "explicacion": "Es un instrumento; los demás son tipos de voz.", "dificultad": 3 },
+      { "tipo": "definicion", "definicion": "Dicho de un terreno: tan seco que casi nada crece en él.", "opciones": ["ÁRIDO", "HÚMEDO", "FÉRTIL", "FRONDOSO"], "respuesta": "ÁRIDO", "dificultad": 3 },
+      { "tipo": "asociacion", "pista": "FARO", "opciones": ["COSTA", "DESIERTO", "BOSQUE", "MONTAÑA"], "respuesta": "COSTA", "dificultad": 3 },
+      { "tipo": "anagrama", "letras": "CHACURA", "respuesta": "cuchara", "dificultad": 3 },
+      { "tipo": "intrusa", "opciones": ["HEXÁGONO", "PENTÁGONO", "CUBO", "TRIÁNGULO"], "respuesta": "CUBO", "explicacion": "Es un cuerpo; los demás son figuras planas.", "dificultad": 3 },
+      { "tipo": "definicion", "definicion": "Miedo muy intenso y desproporcionado hacia algo concreto.", "opciones": ["FOBIA", "MANÍA", "NOSTALGIA", "EUFORIA"], "respuesta": "FOBIA", "dificultad": 4 },
+      { "tipo": "asociacion", "pista": "BRÚJULA", "opciones": ["NORTE", "SED", "RUIDO", "PESO"], "respuesta": "NORTE", "dificultad": 4 },
+      { "tipo": "anagrama", "letras": "TANAVEN", "respuesta": "ventana", "dificultad": 4 },
+      { "tipo": "intrusa", "opciones": ["SUSTANTIVO", "ADJETIVO", "VERBO", "PÁRRAFO"], "respuesta": "PÁRRAFO", "explicacion": "Es una unidad del texto; los demás son clases de palabras.", "dificultad": 4 },
+      { "tipo": "definicion", "definicion": "Que dura muy poco.", "opciones": ["EFÍMERO", "ETERNO", "PERENNE", "CONSTANTE"], "respuesta": "EFÍMERO", "dificultad": 5 },
+      { "tipo": "asociacion", "pista": "ECLIPSE", "opciones": ["LUNA", "RÍO", "ÁRBOL", "PUERTA"], "respuesta": "LUNA", "dificultad": 5 }
+    ]
+  }
+}

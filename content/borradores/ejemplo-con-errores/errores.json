@@ -1,0 +1,51 @@
+[
+  {
+    "id": "po-9001",
+    "disciplina": "palabra-oculta",
+    "idioma": "es",
+    "contexto": "diaria",
+    "estado": "aprobado",
+    "fecha_programada": null,
+    "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+    "historial": [ { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" }, { "a": "aprobado", "fecha": "2026-12-19T18:01:00Z", "por": "claude" } ],
+    "revisiones": [],
+    "notas_editoriales": "EJEMPLO CON ERRORES A PROPÓSITO: salta de borrador a aprobado sin revisión humana y la palabra tiene dos formas (cortes / cortés).",
+    "payload": { "objetivo": "cortes", "mostrar": "CORTES" }
+  },
+  {
+    "id": "co-9001",
+    "disciplina": "constructor",
+    "idioma": "es",
+    "contexto": "diaria",
+    "estado": "borrador",
+    "fecha_programada": null,
+    "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+    "historial": [ { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" } ],
+    "revisiones": [],
+    "notas_editoriales": "EJEMPLO CON ERRORES: faltan palabras frecuentes y hay una que no lleva la letra central.",
+    "payload": {
+      "letras": ["a", "e", "i", "o", "t", "l", "p"],
+      "central": "p",
+      "soluciones": ["tipo", "papel", "plata", "pelo", "tela"],
+      "excluidas": []
+    }
+  },
+  {
+    "id": "cr-9001",
+    "disciplina": "contrarreloj",
+    "idioma": "es",
+    "contexto": "diaria",
+    "estado": "borrador",
+    "fecha_programada": null,
+    "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+    "historial": [ { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" } ],
+    "revisiones": [],
+    "notas_editoriales": "EJEMPLO CON ERRORES: el anagrama tiene dos soluciones (escuela / secuela) y la respuesta no está entre las opciones.",
+    "payload": {
+      "ejercicios": [
+        { "tipo": "anagrama", "letras": "CLAUESE", "respuesta": "escuela", "dificultad": 1 },
+        { "tipo": "asociacion", "pista": "FARO", "opciones": ["DESIERTO", "BOSQUE", "MONTAÑA"], "respuesta": "COSTA", "dificultad": 1 }
+      ]
+    }
+  }
+]

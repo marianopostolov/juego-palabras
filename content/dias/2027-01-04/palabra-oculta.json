@@ -1,0 +1,16 @@
+{
+  "id": "po-0001",
+  "disciplina": "palabra-oculta",
+  "idioma": "es",
+  "contexto": "diaria",
+  "estado": "en-revision",
+  "fecha_programada": "2027-01-04",
+  "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+  "historial": [
+    { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" },
+    { "a": "en-revision", "fecha": "2026-12-19T18:05:00Z", "por": "validador" }
+  ],
+  "revisiones": [],
+  "notas_editoriales": "Sustantivo común, panhispánico, sin tilde ni forma alternativa.",
+  "payload": { "objetivo": "selva", "mostrar": "SELVA" }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "juego-palabras",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "content:validate": "node --experimental-strip-types --no-warnings tools/content/validate.ts data/dicc.tsv content/dias"
+  }
+}

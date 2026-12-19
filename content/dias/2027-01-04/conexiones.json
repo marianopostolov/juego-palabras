@@ -1,0 +1,28 @@
+{
+  "id": "cx-0001",
+  "disciplina": "conexiones",
+  "idioma": "es",
+  "contexto": "diaria",
+  "estado": "en-revision",
+  "fecha_programada": "2027-01-04",
+  "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+  "historial": [
+    { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" },
+    { "a": "en-revision", "fecha": "2026-12-19T18:05:00Z", "por": "validador" }
+  ],
+  "revisiones": [],
+  "notas_editoriales": "Nivel 1 a 4 = de más fácil a más difícil. Ninguna palabra encaja en dos grupos completos.",
+  "payload": {
+    "grupos": [
+      { "categoria": "Instrumentos de cuerda", "palabras": ["GUITARRA", "ARPA", "VIOLÍN", "CONTRABAJO"], "nivel": 1 },
+      { "categoria": "Planetas del sistema solar", "palabras": ["MARTE", "VENUS", "SATURNO", "MERCURIO"], "nivel": 2 },
+      { "categoria": "Palos de la baraja española", "palabras": ["ORO", "COPA", "ESPADA", "BASTO"], "nivel": 3 },
+      { "categoria": "___ de mar", "palabras": ["ESTRELLA", "ERIZO", "LOBO", "CABALLITO"], "nivel": 4 }
+    ],
+    "senuelos_declarados": [
+      { "palabra": "ESTRELLA", "podria_parecer": "Planetas del sistema solar", "por_que_no": "Es un astro, pero no un planeta." },
+      { "palabra": "ORO", "podria_parecer": "un grupo de metales (con MERCURIO)", "por_que_no": "Solo hay dos metales en el tablero; no alcanza para un grupo de cuatro." },
+      { "palabra": "ESPADA", "podria_parecer": "___ de mar (pez espada)", "por_que_no": "La expresión es 'pez espada', no 'espada de mar'." }
+    ]
+  }
+}

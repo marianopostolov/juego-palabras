@@ -1,0 +1,78 @@
+# Sistema editorial de contenidos
+
+**Versión:** 0.1 · **Fecha:** 2026-12-19 · **Estado:** para revisión de Mariano.
+
+El objetivo es no improvisar nunca el desafío del día. Cada desafío pasa por carga, validación automática, revisión humana, aprobación y programación, y el sistema impide saltear pasos.
+
+## 1. Ciclo de vida
+
+```
+ borrador ──▶ en-revision ──▶ aprobado ──▶ programado ──▶ usado
+    ▲    (validador OK)  │   (persona)  │   (fecha UTC)
+    └──── cambios ◀──────┴──────────────┘
+ cualquier estado activo ──▶ rechazado (con motivo)
+```
+
+| Estado | Quién lo pone | Condición |
+|---|---|---|
+| borrador | Claude o una persona | Ninguna |
+| en-revision | Validador | Cero errores automáticos |
+| aprobado | **Solo una persona** | Revisión con checklist completo; el validador rechaza una aprobación hecha por "claude" o "validador" |
+| programado | Persona | Estar aprobado, tener fecha UTC y que la fecha tenga las 4 disciplinas |
+| usado | Automático (después de la fecha) | No se reutiliza en competitivo; pasa al Archivo |
+| rechazado | Persona | Motivo escrito |
+
+Las transiciones válidas están en `content/schema/types.ts` y el validador rechaza cualquier otra.
+
+## 2. Dónde vive el contenido
+
+- **E1 a E5 (sin servidor):** un archivo JSON por desafío en `content/dias/AAAA-MM-DD/`. Aprobar = registrar tu revisión en el archivo. La página de revisión con botones llega en E4, como pantalla solo para editores dentro del prototipo.
+- **E6 en adelante:** las mismas estructuras y estados pasan a tablas de Postgres, con un panel de revisión. No cambia nada conceptual.
+
+## 3. Formato
+
+Cada desafío tiene un sobre común (id, disciplina, estado, fecha, autoría, historial, revisiones, notas) y un `payload` propio de su disciplina. El esquema completo está en `content/schema/types.ts`. Decisiones de formato:
+
+- **Conexiones exige declarar señuelos:** qué palabras podrían confundir y por qué no pertenecen a otro grupo. Una máquina no puede probar que no hay ambigüedad, pero sí puede obligar al editor a pensarlo por escrito.
+- **El Constructor exige una lista cerrada y completa:** toda palabra frecuente que se pueda formar tiene que estar en la lista o en "excluidas" con un motivo (vulgar, nombre propio, regionalismo, coloquial). El validador la calcula y no deja pasar ninguna sin decidir.
+- **El Contrarreloj tiene la dificultad ordenada** y una cantidad mínima de ejercicios, para que un jugador rápido no se quede sin ejercicios a mitad del minuto.
+
+## 4. Validador automático
+
+`tools/content/validate.ts` revisa:
+
+| Disciplina | Errores (bloquean) | Avisos (decide una persona) |
+|---|---|---|
+| Todas | Campos faltantes, transición inválida, aprobación no humana, estado distinto del historial, programado sin fecha, fecha sin las 4 disciplinas | — |
+| Palabra oculta | No normalizada, largo fuera de 4-7, no está en el diccionario, poco frecuente, varias formas con tilde, bloqueada | — |
+| Conexiones | No son 4×4, palabras repetidas, niveles mal asignados, palabra bloqueada | Sin señuelos declarados |
+| Constructor | No son 7 letras, palabra sin la central o con letras de afuera, palabra inexistente o bloqueada, cantidad fuera de 15-40, **palabras frecuentes sin decidir** | Más de 30 soluciones para 60 s; cuántas palabras válidas quedaron fuera de la lista |
+| Contrarreloj | Anagrama que no corresponde, sin desordenar o con **otra solución frecuente**; respuesta fuera de las opciones; opciones repetidas | Pocos ejercicios; dificultad que baja; anagramas con soluciones raras alternativas |
+
+Los umbrales están en `content/config.json`, no en el código.
+
+**Prueba real:** el validador encontró un error mío en la muestra. Había escrito el anagrama de VENTANA como "LANAVET", que tiene una L y le falta una N. Lo corregí a "TANAVEN". Es exactamente el tipo de error humano que este sistema tiene que atajar.
+
+## 5. Checklist de revisión humana
+
+Lo que una persona tiene que confirmar antes de aprobar (queda registrado en `revisiones[].checklist`):
+
+1. **inequivoco:** no hay otra respuesta razonable (Conexiones: ningún grupo alternativo completo).
+2. **ortografia:** tildes y ñ correctas en lo que se muestra.
+3. **panhispanico:** se entiende igual en España, México, Argentina y el resto; sin regionalismos fuertes.
+4. **no_ofensivo:** sin dobles sentidos vulgares en ningún país grande.
+5. **dificultad:** acorde a lo declarado.
+6. **original:** definiciones y textos propios, no copiados.
+
+## 6. Colchón y programación
+
+- El validador avisa si quedan menos de `dias_de_colchon_minimo` (14) días programados.
+- Meta antes de E8: 60 días aprobados.
+- Una palabra objetivo no se repite en 365 días (parámetro). La regla de repetición entre días se activa cuando haya más de un día cargado.
+
+## 7. Decisiones que te tocan
+
+1. **¿Cuentan las formas con pronombres pegados** ("dámelo", "llámame") como válidas? Recomiendo aceptarlas como intento en Palabra oculta, pero no incluirlas en la lista del Constructor.
+2. **Constructor: ¿qué pasa si alguien escribe una palabra válida que no está en la lista?** En la muestra hay 279 casos así. Recomiendo responder "válida, pero no está en la lista de hoy", sin sumar puntos y sin penalizar.
+3. **Constructor con 36 soluciones en 60 s:** recomiendo subir el umbral de frecuencia para que queden 20-30 soluciones, y probar el tiempo en E4.
+4. **Señuelos en Conexiones:** el brief prohíbe palabras que pertenezcan con justificación a dos categorías. Lo interpreto así: se permite que una palabra parezca de otro grupo (ORO y MERCURIO como metales) solo si ese grupo no se puede completar con cuatro palabras del tablero. Sin ningún señuelo, Conexiones queda mucho más fácil (probable). ¿Confirmás esa interpretación?

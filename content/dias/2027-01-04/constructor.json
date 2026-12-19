@@ -1,0 +1,34 @@
+{
+  "id": "co-0001",
+  "disciplina": "constructor",
+  "idioma": "es",
+  "contexto": "diaria",
+  "estado": "en-revision",
+  "fecha_programada": "2027-01-04",
+  "autoria": { "generado_por": "claude", "fecha": "2026-12-19T18:00:00Z" },
+  "historial": [
+    { "a": "borrador", "fecha": "2026-12-19T18:00:00Z", "por": "claude" },
+    { "a": "en-revision", "fecha": "2026-12-19T18:05:00Z", "por": "validador" }
+  ],
+  "revisiones": [],
+  "notas_editoriales": "36 soluciones: el validador avisa que es mucho para 60 s. Decisión pendiente: subir el tiempo o el umbral de frecuencia.",
+  "payload": {
+    "letras": ["a", "e", "i", "o", "t", "l", "p"],
+    "central": "p",
+    "soluciones": [
+      "tipo", "papel", "plata", "pelo", "papa", "piel", "etapa", "pelea", "poeta", "patio",
+      "piloto", "palo", "pollo", "pelota", "plato", "tapa", "pata", "polo", "pila", "pato",
+      "tope", "apetito", "pala", "apto", "pipa", "tapia", "pileta", "opto", "paleta", "topo",
+      "patata", "pleito", "popa", "pillo", "opio", "apta"
+    ],
+    "excluidas": [
+      { "palabra": "polla", "motivo": "vulgar" },
+      { "palabra": "pete", "motivo": "vulgar" },
+      { "palabra": "pito", "motivo": "vulgar", "nota": "doble sentido regional" },
+      { "palabra": "pepe", "motivo": "nombre-propio" },
+      { "palabra": "apolo", "motivo": "nombre-propio" },
+      { "palabra": "piola", "motivo": "regionalismo", "nota": "rioplatense; poco conocida fuera" },
+      { "palabra": "tipa", "motivo": "coloquial", "nota": "despectivo en algunos países" }
+    ]
+  }
+}
