@@ -12,8 +12,10 @@ import {
   diasEntre, fechaValida, normalizar, parsearBloqueadas, parsearDiccionario, sumarDias, validar,
   type ConfigEditorial, type Hallazgo, type Opciones, type Registro,
 } from "./validator.ts";
+import { RAIZ, carpetaDeDia, raizDesde } from "./rutas.ts";
+import path from "node:path";
 
-const raiz = new URL("../../", import.meta.url).pathname;
+const raiz = RAIZ;
 const leer = (p: string) => readFileSync(join(raiz, p), "utf8");
 const FX = "tools/content/fixtures/";
 const dic = parsearDiccionario(leer(FX + "diccionario-prueba.tsv"));
@@ -380,7 +382,7 @@ test("punto 19: no se versionan datos derivados del diccionario real (según git
   }
   for (const f of ["data/dicc.tsv", "data/x.tsv"])
     assert.equal(spawnSync("git", ["check-ignore", "-q", f], { cwd: raiz }).status, 0, `${f} debería estar ignorado`);
-  const dicPrueba = leer(FX + "diccionario-prueba.tsv").split("\n").filter((l) => l && !l.startsWith("#"));
+  const dicPrueba = leer(FX + "diccionario-prueba.tsv").split(/\r?\n/).filter((l) => l && !l.startsWith("#"));
   assert.ok(dicPrueba.length < 100, "el diccionario de prueba debe ser chico e inventado");
 });
 
@@ -432,4 +434,54 @@ test("integración: el ejemplo con errores falla por la línea de comandos", { s
   assert.equal(r.status, 1);
   for (const t of ["no puede aprobar", "cortes / cortés", 'no lleva la letra central "p"', "secuela", "no está entre las opciones"])
     assert.ok(r.stdout.includes(t), `falta "${t}"`);
+});
+
+// ======================= COMPATIBILIDAD DE RUTAS (Windows / Linux) =======================
+
+test("rutas: raizDesde convierte URLs de Windows sin duplicar la unidad", () => {
+  assert.equal(raizDesde("file:///C:/Users/Mariano/juego-palabras/tools/content/x.ts", { windows: true }),
+    "C:\\Users\\Mariano\\juego-palabras\\");
+  // El error original: new URL(...).pathname da "/C:/..." y al resolverlo en Windows queda "C:\C:\...".
+  const original = new URL("../../", "file:///C:/Users/Mariano/juego-palabras/tools/content/x.ts").pathname; // rutas-ok: documenta el error
+  assert.equal(original, "/C:/Users/Mariano/juego-palabras/");
+});
+
+test("rutas: los espacios no quedan como %20 (Windows y Linux)", () => {
+  assert.equal(raizDesde("file:///C:/Users/Mi%20Usuario/juego/tools/content/x.ts", { windows: true }), "C:\\Users\\Mi Usuario\\juego\\");
+  assert.equal(raizDesde("file:///home/mi%20usuario/juego/tools/content/x.ts", { windows: false }), "/home/mi usuario/juego/");
+});
+
+test("rutas: RAIZ es absoluta, real y contiene package.json", () => {
+  assert.ok(path.isAbsolute(RAIZ));
+  assert.ok(!/%[0-9A-F]{2}/i.test(RAIZ), `RAIZ con caracteres codificados: ${RAIZ}`);
+  assert.ok(!/^[\\/][A-Za-z]:/.test(RAIZ), `RAIZ con la unidad mal formada: ${RAIZ}`);
+  assert.ok(existsSync(path.join(RAIZ, "package.json")));
+});
+
+test("rutas: carpetaDeDia funciona con separadores de Windows y de Linux", () => {
+  const w = path.win32, x = path.posix;
+  assert.equal(carpetaDeDia("C:\\repo", "C:\\repo\\content\\dias\\2027-01-04\\constructor.json", w), "2027-01-04");
+  assert.equal(carpetaDeDia("C:\\repo", "C:\\repo\\content\\borradores\\x\\a.json", w), null);
+  assert.equal(carpetaDeDia("C:\\repo", "C:\\repo\\content\\dias\\2027-01-04\\sub\\a.json", w), null);
+  assert.equal(carpetaDeDia("C:\\repo", "D:\\otro\\content\\dias\\2027-01-04\\a.json", w), null);
+  assert.equal(carpetaDeDia("/repo", "/repo/content/dias/2027-01-04/constructor.json", x), "2027-01-04");
+  assert.equal(carpetaDeDia("/repo", "/repo/content/dias/no-es-fecha/a.json", x), null);
+});
+
+test("rutas: ningún archivo de código usa .pathname para obtener rutas del sistema", () => {
+  const codigo = archivosParaGit().filter((f) => /\.(ts|js|mjs|cjs)$/.test(f));
+  const prohibido = /(import\.meta\.url\)?|\))\.pathname\b/;
+  const lineas = codigo.flatMap((f) => leer(f).split(/\r?\n/).map((l, i) => ({ f, i: i + 1, l })))
+    // Excepciones: comentarios y líneas marcadas a propósito con "rutas-ok".
+    .filter(({ l }) => prohibido.test(l) && !l.trim().startsWith("//") && !l.includes("rutas-ok"));
+  assert.deepEqual(lineas.map(({ f, i }) => `${f}:${i}`), [], "usar fileURLToPath (ver tools/content/rutas.ts)");
+});
+
+test("archivos con finales de línea de Windows (CRLF) se leen igual", () => {
+  const d = parsearDiccionario("selva\tselva\t4.2\r\n\r\n# comentario\r\ncortes\tcortes|cortés\t4.0\r\n");
+  assert.deepEqual([...d.keys()], ["selva", "cortes"]);
+  assert.deepEqual(d.get("cortes"), { formas: ["cortes", "cortés"], z: 4 });
+  const b = parsearBloqueadas("# x\r\npolla\tvulgar\t\r\n");
+  assert.deepEqual([...b], [["polla", "vulgar"]]);
+  assert.match(leer(".gitattributes"), /eol=lf/);
 });

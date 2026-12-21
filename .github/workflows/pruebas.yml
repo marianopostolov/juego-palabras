@@ -1,0 +1,36 @@
+# Pruebas en Linux y Windows en cada push a main y en cada pull request.
+# Costo: usa los minutos incluidos de GitHub Actions para repos privados (plan Free).
+# Sin un medio de pago cargado, al agotarse los minutos se bloquea; no cobra.
+name: pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: npm test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Versiones
+        run: node --version
+      - name: npm test
+        run: npm test

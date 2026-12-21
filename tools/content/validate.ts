@@ -5,15 +5,15 @@
 // El diccionario lo genera tools/dictionary/build.py y no se versiona (ver docs/licencias).
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fechaValida, parsearBloqueadas, parsearDiccionario, reporteMarkdown, validar } from "./validator.ts";
+import { RAIZ as raiz, carpetaDeDia } from "./rutas.ts";
 
 const args = process.argv.slice(2);
 const flag = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const reporte = flag("--reporte");
 const hoy = flag("--hoy") ?? new Date().toISOString().slice(0, 10);
 const [dicPath, ...rutas] = args;
-const raiz = resolve(new URL("../../", import.meta.url).pathname);
 
 if (!dicPath || !existsSync(dicPath)) {
   console.error(`No encuentro el diccionario "${dicPath ?? ""}". Generalo con tools/dictionary/build.py (ver tools/dictionary/README.md).`);
@@ -29,13 +29,12 @@ function archivos(r: string): string[] {
 // Todo el contenido se carga una sola vez: los mismos objetos sirven de contexto y de objetivo.
 const carpeta = new WeakMap<object, string>();
 const porArchivo = new Map<string, any[]>();
-const raizContenido = [join(raiz, "content/dias"), join(raiz, "content/borradores")];
+const raizContenido = [join(raiz, "content", "dias"), join(raiz, "content", "borradores")];
 for (const f of [...new Set([...raizContenido.filter(existsSync).flatMap(archivos), ...rutas.flatMap(archivos)])]) {
   const d = JSON.parse(readFileSync(f, "utf8"));
   const lista = Array.isArray(d) ? d : [d];
-  const padre = basename(dirname(f));
-  if (relative(join(raiz, "content/dias"), f).split("/").length === 2 && fechaValida(padre))
-    for (const x of lista) carpeta.set(x, padre);
+  const dia = carpetaDeDia(raiz, f);
+  if (dia) for (const x of lista) carpeta.set(x, dia);
   porArchivo.set(f, lista);
 }
 const objetivo = new Set(rutas.flatMap(archivos));

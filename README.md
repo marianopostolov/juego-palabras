@@ -41,7 +41,11 @@ Sale con código 1 si hay errores y con 2 si falta el diccionario. Los avisos no
 npm test
 ```
 
-45 pruebas: 39 unitarias con diccionario, configuración y lista de bloqueo fijas (`tools/content/fixtures/`), 4 del repositorio y 2 de integración con el diccionario real, que se saltean si `data/dicc.tsv` no existe.
+51 pruebas: 39 unitarias del validador con diccionario, configuración y lista de bloqueo fijas (`tools/content/fixtures/`), 6 de compatibilidad (rutas de Windows/Linux y finales de línea), 4 del repositorio y 2 de integración con el diccionario real, que se saltean si `data/dicc.tsv` no existe.
+
+GitHub Actions corre `npm test` en Linux y Windows en cada push a `main` (`.github/workflows/pruebas.yml`).
+
+**Regla de rutas:** nunca `new URL(...).pathname`; usar `fileURLToPath` (ver `tools/content/rutas.ts`). Una prueba lo verifica.
 
 ## Qué NO está en el repo, a propósito
 

@@ -47,7 +47,7 @@ export function normalizar(s: string): string {
 /** Lee el TSV del diccionario: forma_normalizada \t formas|separadas \t frecuencia_zipf */
 export function parsearDiccionario(tsv: string): Diccionario {
   const dic: Diccionario = new Map();
-  for (const l of tsv.split("\n")) {
+  for (const l of tsv.split(/\r?\n/)) {
     if (!l || l.startsWith("#")) continue;
     const [n, f, z] = l.split("\t");
     dic.set(n, { formas: f.split("|"), z: Number(z) });
@@ -58,7 +58,7 @@ export function parsearDiccionario(tsv: string): Diccionario {
 /** Lee la lista de bloqueadas: palabra \t motivo \t nota */
 export function parsearBloqueadas(tsv: string): Map<string, string> {
   const m = new Map<string, string>();
-  for (const l of tsv.split("\n")) {
+  for (const l of tsv.split(/\r?\n/)) {
     if (!l || l.startsWith("#")) continue;
     const [p, motivo] = l.split("\t");
     m.set(p, motivo);
