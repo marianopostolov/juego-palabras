@@ -43,10 +43,10 @@ Cada desafío tiene un sobre común (id, disciplina, estado, fecha, autoría, hi
 
 | Disciplina | Errores (bloquean) | Avisos (decide una persona) |
 |---|---|---|
-| Todas | Campos faltantes, transición inválida, aprobación no humana, estado distinto del historial, programado sin fecha, fecha sin las 4 disciplinas | — |
-| Palabra oculta | No normalizada, largo fuera de 4-7, no está en el diccionario, poco frecuente, varias formas con tilde, bloqueada | — |
+| Todas | Campos faltantes, transición inválida, aprobación no humana, estado distinto del historial, programado o usado sin fecha, fecha inválida, fecha distinta de la carpeta, programado con fecha pasada, usado con fecha futura, **id duplicado**, fecha sin las 4 disciplinas | Fecha pasada en un desafío que nunca se programó; **colchón de días programados menor al mínimo** (nunca bloquea) |
+| Palabra oculta | No normalizada, largo fuera de 4-7, no está en el diccionario, poco frecuente, varias formas con tilde, bloqueada, **repetida a menos de 365 días** de otra usada o programada | **No se puede verificar la repetición** por falta de historial (o historial parcial: cuántos días faltan); coincidencias de un desafío sin fecha |
 | Conexiones | No son 4×4, palabras repetidas, niveles mal asignados, palabra bloqueada | Sin señuelos declarados |
-| Constructor | No son 7 letras, palabra sin la central o con letras de afuera, palabra inexistente o bloqueada, cantidad fuera de 15-40, **palabras frecuentes sin decidir** | Más de 30 soluciones para 60 s; cuántas palabras válidas quedaron fuera de la lista |
+| Constructor | No son 7 letras, palabra sin la central o con letras de afuera, palabra inexistente o bloqueada, cantidad fuera del rango admitido 15-40, **palabras frecuentes sin decidir** | Fuera del objetivo editorial 20-30; palabras hasta 0,5 por debajo del umbral **para revisión manual**; cuántas existen fuera de la lista (aparte de las excluidas a propósito) |
 | Contrarreloj | Anagrama que no corresponde, sin desordenar o con **otra solución frecuente**; respuesta fuera de las opciones; opciones repetidas | Pocos ejercicios; dificultad que baja; anagramas con soluciones raras alternativas |
 
 Los umbrales están en `content/config.json`, no en el código.
@@ -66,13 +66,16 @@ Lo que una persona tiene que confirmar antes de aprobar (queda registrado en `re
 
 ## 6. Colchón y programación
 
-- El validador avisa si quedan menos de `dias_de_colchon_minimo` (14) días programados.
+- El validador **avisa** (no bloquea) si hay menos de `dias_de_colchon_minimo` (14) días futuros con las 4 disciplinas en estado "programado". Así se pueden validar muestras aisladas durante el desarrollo.
 - Meta antes de E8: 60 días aprobados.
-- Una palabra objetivo no se repite en 365 días (parámetro). La regla de repetición entre días se activa cuando haya más de un día cargado.
+- Una palabra objetivo no se repite en 365 días (parámetro). Se compara contra `content/historial/registro.json` (palabras ya usadas en producción) y contra todo el contenido con fecha, antes o después. Si el registro no cubre los 365 días previos, el validador **avisa que no puede verificarlo**; no asume que no hay repetición. Hoy `desde` es `null` porque el juego no se lanzó.
 
-## 7. Decisiones que te tocan
+## 7. Decisiones
 
-1. **¿Cuentan las formas con pronombres pegados** ("dámelo", "llámame") como válidas? Recomiendo aceptarlas como intento en Palabra oculta, pero no incluirlas en la lista del Constructor.
-2. **Constructor: ¿qué pasa si alguien escribe una palabra válida que no está en la lista?** En la muestra hay 279 casos así. Recomiendo responder "válida, pero no está en la lista de hoy", sin sumar puntos y sin penalizar.
-3. **Constructor con 36 soluciones en 60 s:** recomiendo subir el umbral de frecuencia para que queden 20-30 soluciones, y probar el tiempo en E4.
+Tomadas por Mariano (2026-12-21):
+1. **Formas con pronombres pegados** ("dámelo", "llámame"): válidas como intento en Palabra oculta si el diccionario las reconoce; nunca como soluciones del Constructor.
+2. **Palabra existente fuera de la lista del Constructor:** el juego responde «Existe, pero no está en la lista de hoy», sin puntos ni penalización. No se incorporan automáticamente.
+3. **Umbral del Constructor:** 3,6 provisorio. No es una regla rígida: el objetivo editorial es de 20 a 30 soluciones frecuentes y accesibles, con revisión manual de las que quedan cerca del umbral.
+
+Pendiente:
 4. **Señuelos en Conexiones:** el brief prohíbe palabras que pertenezcan con justificación a dos categorías. Lo interpreto así: se permite que una palabra parezca de otro grupo (ORO y MERCURIO como metales) solo si ese grupo no se puede completar con cuatro palabras del tablero. Sin ningún señuelo, Conexiones queda mucho más fácil (probable). ¿Confirmás esa interpretación?

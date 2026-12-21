@@ -1,0 +1,13 @@
+{
+  "_doc": "Configuración FIJA para las pruebas unitarias. No se toca al cambiar la configuración real (content/config.json).",
+  "frecuencia_minima_competitiva": 3.5,
+  "frecuencia_minima_constructor": 3.6,
+  "frecuencia_alternativa_anagrama": 2.5,
+  "palabra_oculta_largo": [4, 7],
+  "palabra_oculta_ventana_repeticion_dias": 365,
+  "constructor_soluciones": [15, 40],
+  "constructor_objetivo": [15, 30],
+  "constructor_margen_revision_manual": 0.5,
+  "contrarreloj_minimo_ejercicios": 20,
+  "dias_de_colchon_minimo": 14
+}

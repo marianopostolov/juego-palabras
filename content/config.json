@@ -1,12 +1,22 @@
 {
-  "_doc": "Parámetros editoriales. Se cambian acá, no en el código.",
+  "_doc": "Parámetros editoriales reales. Se cambian acá, no en el código. Las pruebas unitarias usan tools/content/fixtures/config-prueba.json.",
   "frecuencia_minima_competitiva": 3.5,
-  "frecuencia_minima_constructor": 3.4,
+  "frecuencia_minima_constructor": 3.6,
   "frecuencia_alternativa_anagrama": 2.5,
-  "palabra_oculta_largo": [4, 7],
+  "palabra_oculta_largo": [
+    4,
+    7
+  ],
   "palabra_oculta_ventana_repeticion_dias": 365,
-  "constructor_soluciones": [15, 40],
-  "constructor_aviso_si_mas_de": 30,
+  "constructor_soluciones": [
+    15,
+    40
+  ],
   "contrarreloj_minimo_ejercicios": 20,
-  "dias_de_colchon_minimo": 14
+  "dias_de_colchon_minimo": 14,
+  "constructor_objetivo": [
+    20,
+    30
+  ],
+  "constructor_margen_revision_manual": 0.5
 }

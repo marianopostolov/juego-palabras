@@ -10,6 +10,10 @@
 | D6 | 2026-12-19 | El código lo escribe Claude desde el hilo del proyecto, en un repo privado de Mariano. Lovable no es constructor | Mariano |
 | D7 | 2026-12-19 | Autenticación de la beta: Google + invitado. Email después, sin comprar dominio como requisito; evaluar si se puede gratis | Mariano |
 | D8 | 2026-12-19 | Publicación en Cloudflare Pages y métricas con PostHog, en sus planes gratuitos | Mariano |
+| D9 | 2026-12-21 | Constructor: umbral de frecuencia provisorio 3,6. Objetivo editorial de 20 a 30 soluciones, no un umbral rígido; revisión manual de las palabras cerca del umbral | Mariano |
+| D10 | 2026-12-21 | Constructor: una palabra existente fuera de la lista responde «Existe, pero no está en la lista de hoy», sin puntos ni penalización, y no se incorpora automáticamente | Mariano |
+| D11 | 2026-12-21 | Formas con pronombres pegados: válidas como intento en Palabra oculta si el diccionario las reconoce; no como soluciones del Constructor | Mariano |
+| D12 | 2026-12-21 | Colchón de 14 días: solo aviso. No repetición en 365 días: verificar contra el historial y avisar cuando no alcanza | Mariano |
 
 ## Condiciones permanentes
 

@@ -1,0 +1,5 @@
+{
+  "_doc": "Palabras usadas en producción. 'desde' es el primer día cubierto (AAAA-MM-DD, UTC). null = todavía no hay historial: el validador avisa que no puede verificar la no repetición.",
+  "desde": null,
+  "entradas": []
+}
