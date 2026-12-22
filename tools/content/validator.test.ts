@@ -161,6 +161,24 @@ test("conexiones: repetidas tras normalizar, grupo incompleto, niveles y señuel
 });
 
 // ---------- constructor ----------
+test("conexiones: un señuelo que no es una palabra del tablero es error (decisión 4)", () => {
+  const d = conexionesOk(); d.senuelos_declarados = [{ palabra: "MERCURIO", podria_parecer: "C", por_que_no: "no está" }];
+  contiene(errores(correr(desafio("conexiones", d))), 'el señuelo "MERCURIO" no es una palabra del tablero');
+  // se compara tras normalizar: "sól" es SOL
+  const n = conexionesOk(); n.senuelos_declarados = [{ palabra: "sól", podria_parecer: "B", por_que_no: "x" }];
+  assert.deepEqual(errores(correr(desafio("conexiones", n))), []);
+});
+
+test("conexiones: un señuelo sin justificación es error; sin señuelos sigue siendo aviso (decisión 4)", () => {
+  for (const malo of [{ podria_parecer: "B", por_que_no: "" }, { podria_parecer: "  ", por_que_no: "x" }, { por_que_no: "x" }]) {
+    const d: any = conexionesOk(); d.senuelos_declarados = [{ palabra: "SOL", ...malo }];
+    contiene(errores(correr(desafio("conexiones", d))), 'el señuelo "SOL" no tiene justificación');
+  }
+  const s = conexionesOk(); s.senuelos_declarados = [];
+  assert.deepEqual(errores(correr(desafio("conexiones", s))), []);
+  contiene(avisos(correr(desafio("conexiones", s))), "no declara señuelos");
+});
+
 test("constructor completo: sin errores; avisos de revisión manual y de palabras fuera de lista", () => {
   const h = correr(desafio("constructor", constructorOk()));
   assert.deepEqual(errores(h), []);

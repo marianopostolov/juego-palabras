@@ -208,6 +208,15 @@ export function validar(
     for (const w of todas) if (bloqueadas.has(w)) err(d.id, `"${w}" está bloqueada`);
     if (!senuelos_declarados?.length)
       aviso(d.id, "no declara señuelos: la ambigüedad solo la puede descartar una persona");
+    // Decisión 4 (confirmada por Mariano, 2026-12-22): cada señuelo es una palabra del tablero y está justificado.
+    const tablero = new Set(todas);
+    for (const s of senuelos_declarados ?? []) {
+      const palabra = typeof s?.palabra === "string" ? s.palabra : "";
+      if (!tablero.has(normalizar(palabra))) err(d.id, `el señuelo "${palabra}" no es una palabra del tablero`);
+      const texto = (v: unknown) => typeof v === "string" && v.trim() !== "";
+      if (!texto(s?.podria_parecer) || !texto(s?.por_que_no))
+        err(d.id, `el señuelo "${palabra}" no tiene justificación (podria_parecer y por_que_no)`);
+    }
   }
 
   // ---------- Constructor ----------

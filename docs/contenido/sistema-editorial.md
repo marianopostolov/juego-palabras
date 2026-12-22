@@ -45,7 +45,7 @@ Cada desafío tiene un sobre común (id, disciplina, estado, fecha, autoría, hi
 |---|---|---|
 | Todas | Campos faltantes, transición inválida, aprobación no humana, estado distinto del historial, programado o usado sin fecha, fecha inválida, fecha distinta de la carpeta, programado con fecha pasada, usado con fecha futura, **id duplicado**, fecha sin las 4 disciplinas | Fecha pasada en un desafío que nunca se programó; **colchón de días programados menor al mínimo** (nunca bloquea) |
 | Palabra oculta | No normalizada, largo fuera de 4-7, no está en el diccionario, poco frecuente, varias formas con tilde, bloqueada, **repetida a menos de 365 días** de otra usada o programada | **No se puede verificar la repetición** por falta de historial (o historial parcial: cuántos días faltan); coincidencias de un desafío sin fecha |
-| Conexiones | No son 4×4, palabras repetidas, niveles mal asignados, palabra bloqueada | Sin señuelos declarados |
+| Conexiones | No son 4×4, palabras repetidas, niveles mal asignados, palabra bloqueada, **señuelo que no está en el tablero o sin justificación** | Sin señuelos declarados |
 | Constructor | No son 7 letras, palabra sin la central o con letras de afuera, palabra inexistente o bloqueada, cantidad fuera del rango admitido 15-40, **palabras frecuentes sin decidir** | Fuera del objetivo editorial 20-30; palabras hasta 0,5 por debajo del umbral **para revisión manual**; cuántas existen fuera de la lista (aparte de las excluidas a propósito) |
 | Contrarreloj | Anagrama que no corresponde, sin desordenar o con **otra solución frecuente**; respuesta fuera de las opciones; opciones repetidas | Pocos ejercicios; dificultad que baja; anagramas con soluciones raras alternativas |
 
@@ -77,5 +77,11 @@ Tomadas por Mariano (2026-12-21):
 2. **Palabra existente fuera de la lista del Constructor:** el juego responde «Existe, pero no está en la lista de hoy», sin puntos ni penalización. No se incorporan automáticamente.
 3. **Umbral del Constructor:** 3,6 provisorio. No es una regla rígida: el objetivo editorial es de 20 a 30 soluciones frecuentes y accesibles, con revisión manual de las que quedan cerca del umbral.
 
-Pendiente:
+Pendiente (texto original, conservado):
 4. **Señuelos en Conexiones:** el brief prohíbe palabras que pertenezcan con justificación a dos categorías. Lo interpreto así: se permite que una palabra parezca de otro grupo (ORO y MERCURIO como metales) solo si ese grupo no se puede completar con cuatro palabras del tablero. Sin ningún señuelo, Conexiones queda mucho más fácil (probable). ¿Confirmás esa interpretación?
+
+**Decisión 4, confirmada por Mariano (2026-12-22):**
+- Un señuelo solo se incorpora si no permite formar un segundo grupo completo de cuatro con una justificación razonable.
+- La dificultad tiene que surgir de la deducción, no de la confusión arbitraria.
+- El editor garantiza que la solución sea inequívoca (checklist *inequívoco*). El motor solo garantiza que únicamente los cuatro grupos declarados se puedan resolver: no entiende el significado de las palabras.
+- El validador marca como **error** un señuelo que no es una palabra del tablero (se compara tras normalizar) y un señuelo sin justificación (`podria_parecer` o `por_que_no` vacíos). La **ausencia** de señuelos sigue siendo un **aviso**.
