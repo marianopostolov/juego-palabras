@@ -17,13 +17,24 @@ const cadena: Descriptor = { t: "cadena" };
 const entero: Descriptor = { t: "entero" };
 const objeto = (campos: Record<string, Descriptor>): Descriptor => ({ t: "objeto", campos });
 const lista = (de: Descriptor): Descriptor => ({ t: "lista", de });
-const conjunto = (de: Descriptor, orden: (a: any, b: any) => number): Descriptor => ({ t: "conjunto", de, orden });
+const conjunto = (de: Descriptor, orden: (a: any, b: any) => number, empate?: (a: any, b: any) => string): Descriptor =>
+  ({ t: "conjunto", de, orden, ...(empate ? { empate } : {}) });
 
 /** Grupos de Conexiones: 1.º nivel ascendente, 2.º el primer id del grupo ya ordenado. */
 export function ordenGrupos(a: { nivel: number; ids: string[] }, b: { nivel: number; ids: string[] }): number {
   if (a.nivel !== b.nivel) return a.nivel - b.nivel;
-  if (a.ids.length === 0 || b.ids.length === 0) return 0; // sin desempate posible: canonizar lo rechaza
+  // Sin ids[0] no se puede aplicar el desempate de §1.8: se informa empate y canonizar lo rechaza
+  // como cualquier elemento repetido (detalle de implementación, no una regla de orden nueva).
+  if (a.ids.length === 0 || b.ids.length === 0) return 0;
   return compararCadenas(a.ids[0], b.ids[0]);
+}
+
+/** Mensaje cuando dos grupos empatan en nivel e ids[0]. */
+function empateGrupos(a: { nivel: number; ids: string[] }, b: { nivel: number; ids: string[] }): string {
+  if (a.ids.length === 0 || b.ids.length === 0) {
+    return `grupo sin ids en el nivel ${a.nivel}: no se puede desempatar por ids[0]`;
+  }
+  return `el id "${a.ids[0]}" aparece en más de un grupo`;
 }
 
 function verificarConexiones(c: { palabras: { id: string }[]; grupos: { ids: string[] }[]; ordenGrilla: string[] }): void {
@@ -62,7 +73,7 @@ export const ESQUEMA_1: Readonly<Record<string, DescriptorDisciplina>> = {
     parametros: objeto({ duracionMs: entero, erroresPermitidos: entero }),
     contenido: objeto({
       palabras: conjunto(objeto({ id: cadena, texto: cadena }), porCampo("id")),
-      grupos: conjunto(objeto({ nivel: entero, ids: conjunto(cadena, porValor) }), ordenGrupos),
+      grupos: conjunto(objeto({ nivel: entero, ids: conjunto(cadena, porValor) }), ordenGrupos, empateGrupos),
       ordenGrilla: lista(cadena),
     }),
     verificar: verificarConexiones,

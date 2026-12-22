@@ -3,7 +3,7 @@
 
 import { porValor, type DescriptorDisciplina } from "../src/contenido/huella/index.ts";
 import { crearNucleo, type Nucleo } from "../src/nucleo/index.ts";
-import type { Definicion, Partida, ReglasDisciplina } from "../src/nucleo/index.ts";
+import type { Definicion, Partida, ReglasDisciplina, ReglasPuntuacion } from "../src/nucleo/index.ts";
 
 /** Sumar 1 hasta llegar a la meta. "sumar" puntúa; "nada" no; "rendirse" termina sin puntos. */
 export interface EstadoPrueba { meta: number; total: number; nadas: number }
@@ -46,7 +46,17 @@ export const disciplinaPrueba: ReglasDisciplina<EstadoPrueba> = {
   },
 };
 
-export const nucleo: Nucleo = crearNucleo([disciplinaPrueba]);
+/** Puntuación de prueba (no es una fórmula del juego): 1 punto por hecho puntuable. */
+export const puntuacionPrueba: ReglasPuntuacion = {
+  disciplina: "prueba",
+  version: 1,
+  asegurados: (_c, eventos) => eventos.filter((e) => e.tipo === "accion" && e.datos.resultado.puntuable).length,
+};
+
+/** Núcleo de las pruebas, con la puntuación de prueba registrada. */
+export const nucleo: Nucleo = crearNucleo([disciplinaPrueba], [puntuacionPrueba]);
+/** Núcleo sin ninguna puntuación registrada (como las disciplinas reales hasta E3.6b). */
+export const nucleoSinPuntuacion: Nucleo = crearNucleo([disciplinaPrueba]);
 
 export const T0 = 1_700_000_000_000;
 export const VENCE = T0 + DURACION;
@@ -56,7 +66,7 @@ export const definicion = (meta = 3): Definicion => ({
 });
 
 export function nueva(meta = 3, contexto = "diaria"): Partida {
-  const r = nucleo.crearPartida(definicion(meta), contexto, { duracionMs: DURACION }, T0 - 1000, "partida-1");
+  const r = nucleo.crearPartida(definicion(meta), contexto, { duracionMs: DURACION }, "partida-1");
   if (!r.ok) throw new Error(`crearPartida falló: ${r.codigo} ${r.motivo}`);
   return r.partida;
 }

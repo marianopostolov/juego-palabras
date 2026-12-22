@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { crearNucleo } from "../src/nucleo/index.ts";
 import type { Cabecera, Estado, Evento, Partida, Resultado } from "../src/nucleo/index.ts";
 import {
-  accion, azar, definicion, disciplinaPrueba, DURACION, foto, iniciada, jugar, nucleo, nueva, T0, VENCE,
+  accion, azar, definicion, disciplinaPrueba, DURACION, foto, iniciada, jugar, nucleo, nucleoSinPuntuacion, nueva,
+  puntuacionPrueba, T0, VENCE,
 } from "./ayuda.ts";
 
 const { aplicar, iniciar, reconstruir, sincronizar, vista } = nucleo;
@@ -332,8 +333,8 @@ test("NU-22: acción finalizadora y su fin, consecutivos", () => {
   const r = jugar(iniciada(2), ["sumar", "sumar"]);   // inicio, sumar, sumar(FINALIZADORA), fin(completa)
   const e = foto(r.eventos) as any[];
   assert.equal(detalle(r, 2), "OK");
-  // (a) Un hueco de secuencia entre la acción y el fin lo detecta antes SECUENCIA_ROTA, porque
-  //     §1.4 la verifica primero (desviación documentada en el informe de E3.1).
+  // (a) Un hueco de secuencia entre la acción finalizadora y su fin da SECUENCIA_ROTA, porque esa
+  //     verificación va antes en el orden de §1.4; no llega a la del cierre (enmienda A-7).
   assert.equal(detalle(conEventos(r, [e[0], e[1], e[2], { ...e[3], secuencia: 5 }]), 2), "SECUENCIA_ROTA");
   // (b) fin con otro momento
   assert.equal(detalle(conEventos(r, [e[0], e[1], e[2], { ...e[3], en: e[2].en + 1 }]), 2), "CIERRE_INVALIDO");
@@ -355,7 +356,7 @@ test("NU-22: acción finalizadora y su fin, consecutivos", () => {
 test("NU-23: validez del contexto y correspondencia con el contexto original", () => {
   const def = definicion();
   const crear = (contexto: string, parametros: Record<string, number>) =>
-    nucleo.crearPartida(def, contexto, parametros, T0, "x");
+    nucleo.crearPartida(def, contexto, parametros, "x");
   // crearPartida: contexto desconocido, clave de más o de menos, valor no oficial
   for (const [ctx, par] of [
     ["torneo", { duracionMs: DURACION }],
@@ -388,13 +389,49 @@ test("NU-23: validez del contexto y correspondencia con el contexto original", (
 
 test("crearPartida: errores de contenido, disciplina desconocida y argumentos", () => {
   const ok = { duracionMs: DURACION };
-  const r1 = nucleo.crearPartida({ disciplina: "prueba", contenidoId: "c", contenido: { meta: 0, etiquetas: [] } }, "diaria", ok, T0, "x");
+  const r1 = nucleo.crearPartida({ disciplina: "prueba", contenidoId: "c", contenido: { meta: 0, etiquetas: [] } }, "diaria", ok, "x");
   assert.equal(r1.ok ? "OK" : r1.codigo, "ERROR_CONTENIDO");
-  const r2 = nucleo.crearPartida({ disciplina: "prueba", contenidoId: "c", contenido: { meta: 2, etiquetas: ["a", "a"] } }, "diaria", ok, T0, "x");
+  const r2 = nucleo.crearPartida({ disciplina: "prueba", contenidoId: "c", contenido: { meta: 2, etiquetas: ["a", "a"] } }, "diaria", ok, "x");
   assert.equal(r2.ok ? "OK" : r2.codigo, "ERROR_CONTENIDO");
-  const r3 = nucleo.crearPartida({ disciplina: "conexiones", contenidoId: "c", contenido: {} }, "diaria", ok, T0, "x");
+  const r3 = nucleo.crearPartida({ disciplina: "conexiones", contenidoId: "c", contenido: {} }, "diaria", ok, "x");
   assert.equal(r3.ok ? "OK" : r3.codigo, "VERSION_DESCONOCIDA");
-  assert.throws(() => nucleo.crearPartida(definicion(), "diaria", ok, 1.5, "x"), TypeError);
-  assert.throws(() => nucleo.crearPartida(definicion(), "diaria", ok, T0, ""), TypeError);
+  assert.throws(() => nucleo.crearPartida(definicion(), "diaria", ok, ""), TypeError);
+  assert.equal(nucleo.crearPartida.length, 4, "firma de la enmienda A-3: (definicion, contexto, parametros, id)");
   assert.throws(() => crearNucleo([disciplinaPrueba, disciplinaPrueba]));
+});
+
+test("NU-24: puntos asegurados en la vista, sin fórmulas reales (enmienda A-5)", () => {
+  // sin puntuación registrada: el campo existe y vale null (no 0)
+  const r0 = nucleoSinPuntuacion.crearPartida(definicion(), "diaria", { duracionMs: DURACION }, "s");
+  assert.ok(r0.ok);
+  const p0 = nucleoSinPuntuacion.iniciar(r0.partida, T0);
+  const v0 = nucleoSinPuntuacion.vista(p0, T0 + 1);
+  assert.ok(Object.hasOwn(v0, "puntosAsegurados"));
+  assert.equal(v0.puntosAsegurados, null);
+  assert.equal(nucleoSinPuntuacion.aplicar(p0, accion(p0, "sumar"), T0 + 1).vista.puntosAsegurados, null);
+  // con la puntuación de prueba: vista, resultado de aplicar y partida reconstruida coinciden
+  const p = iniciada();
+  assert.equal(vista(p, T0).puntosAsegurados, 0);
+  const a = aplicar(p, accion(p, "sumar"), T0 + 1);
+  const b = aplicar(a.partida, accion(a.partida, "nada"), T0 + 2);
+  assert.equal(a.vista.puntosAsegurados, 1);
+  assert.equal(b.vista.puntosAsegurados, 1);
+  assert.deepEqual(b.vista, vista(b.partida, T0 + 2));
+  const rec = reconstruir(definicion(), b.partida.cabecera, b.partida.eventos);
+  assert.ok(rec.ok);
+  assert.equal(vista(rec.partida, T0 + 3).puntosAsegurados, 1);
+  // V-2 también para los puntos: con el cierre pendiente, los puntos son los de la partida sincronizada
+  const t = VENCE + 5;
+  const pendiente = vista(b.partida, t);
+  assert.equal(pendiente.cierrePendiente, true);
+  assert.equal(pendiente.puntosAsegurados, vista(sincronizar(b.partida, t).partida, t).puntosAsegurados);
+  // fuera de rango o no entero: error de programación
+  for (const malo of [-1, 1001, 1.5, NaN]) {
+    const n = crearNucleo([disciplinaPrueba], [{ ...puntuacionPrueba, asegurados: () => malo }]);
+    const r = n.crearPartida(definicion(), "diaria", { duracionMs: DURACION }, "m");
+    assert.ok(r.ok);
+    assert.throws(() => n.vista(r.partida, T0), RangeError);
+  }
+  // una sola fórmula por (disciplina, versión)
+  assert.throws(() => crearNucleo([disciplinaPrueba], [puntuacionPrueba, puntuacionPrueba]));
 });

@@ -7,7 +7,7 @@ import { CONTEXTOS, MOTIVO_TIEMPO, RECHAZOS, type Inconsistencia } from "./codig
 import { igualesJson } from "./igualdad.ts";
 import type {
   Cabecera, Cierre, Definicion, Estado, Evento, Parametros, Partida, ReglasDisciplina, Resultado,
-  ResultadoRegistrado, TipoResultado, Visibilidad, Vista,
+  ReglasPuntuacion, ResultadoRegistrado, TipoResultado, Visibilidad, Vista,
 } from "./tipos.ts";
 
 export type ResultadoCreacion =
@@ -24,7 +24,7 @@ export interface Sincronizacion {
 }
 
 export interface Nucleo {
-  crearPartida(definicion: Definicion, contexto: string, parametros: Parametros, ahora: number, id: string): ResultadoCreacion;
+  crearPartida(definicion: Definicion, contexto: string, parametros: Parametros, id: string): ResultadoCreacion;
   iniciar(partida: Partida, ahora: number): Partida;
   sincronizar(partida: Partida, ahora: number): Sincronizacion;
   aplicar(partida: Partida, accion: unknown, ahora: number): Resultado;
@@ -54,7 +54,11 @@ function sonOficiales(parametros: unknown, oficiales: Parametros | null): boolea
   return k1.length === k2.length && k2.every((k) => Object.hasOwn(parametros, k) && parametros[k] === oficiales[k]);
 }
 
-export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[]): Nucleo {
+/**
+ * `puntuaciones`: fórmulas registradas por (disciplina, versionPuntuacion). Hasta E3.6b no hay
+ * ninguna para las disciplinas reales, y su vista muestra `puntosAsegurados: null` (E2, enmienda A-5).
+ */
+export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[], puntuaciones: readonly ReglasPuntuacion[] = []): Nucleo {
   const registro = new Map<string, ReglasDisciplina<any>>();
   for (const d of disciplinas) {
     if (registro.has(d.nombre)) throw new Error(`disciplina registrada dos veces: ${d.nombre}`);
@@ -63,14 +67,29 @@ export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[]): Nucl
     registro.set(d.nombre, d);
   }
   const reglasDe = (p: Partida) => registro.get(p.cabecera.disciplina)!;
+  const formulas = new Map<string, ReglasPuntuacion>();
+  for (const f of puntuaciones) {
+    const clave = `${f.disciplina}@${f.version}`;
+    if (formulas.has(clave)) throw new Error(`puntuación registrada dos veces: ${clave}`);
+    formulas.set(clave, f);
+  }
+  /** Puntos asegurados, o null si la versión de puntuación no tiene fórmula. */
+  function puntosDe(p: Partida): number | null {
+    const f = formulas.get(`${p.cabecera.disciplina}@${p.cabecera.versionPuntuacion}`);
+    if (!f) return null;
+    const puntos = f.asegurados(p.cabecera, p.eventos);
+    if (!Number.isSafeInteger(puntos) || puntos < 0 || puntos > 1000) {
+      throw new RangeError(`puntuación ${f.disciplina}@${f.version}: se esperaba un entero entre 0 y 1000 y dio ${puntos}`);
+    }
+    return puntos;
+  }
 
   const contextoValido = (reglas: ReglasDisciplina<any>, versionReglas: number, contexto: unknown, parametros: unknown) =>
     typeof contexto === "string" && (CONTEXTOS as readonly string[]).includes(contexto)
     && sonOficiales(parametros, reglas.versiones[versionReglas].parametrosOficiales(contexto));
 
   // ---- crearPartida ---------------------------------------------------------------------
-  function crearPartida(definicion: Definicion, contexto: string, parametros: Parametros, ahora: number, id: string): ResultadoCreacion {
-    exigirMomento(ahora); // `ahora` no se guarda: la cabecera de E2 no tiene fecha de creación
+  function crearPartida(definicion: Definicion, contexto: string, parametros: Parametros, id: string): ResultadoCreacion {
     if (typeof id !== "string" || id === "") throw new TypeError("`id` debe ser una cadena no vacía");
     if (!esObjeto(definicion) || typeof definicion.disciplina !== "string") {
       return { ok: false, codigo: "ERROR_CONTENIDO", motivo: "definición sin disciplina" };
@@ -152,6 +171,7 @@ export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[]): Nucl
       tiempoRestanteMs,
       secuencia: eventos.length,
       cierrePendiente: s.cierre !== undefined,
+      puntosAsegurados: puntosDe(s.partida),
       tablero: json(reglasDe(s.partida).proyectar(estado.disciplina, visibilidad, estado.ciclo)),
     };
   }
@@ -310,7 +330,6 @@ export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[]): Nucl
       if (e.tipo === "fin" && e.datos.motivo !== MOTIVO_TIEMPO) {
         const prev = eventos[fin - 1];
         if (prev.tipo !== "accion") return falla("CIERRE_INVALIDO", "fin por regla sin acción inmediata antes", fin);
-        if (prev.secuencia !== e.secuencia - 1) return falla("CIERRE_INVALIDO", "hueco de secuencia entre acción y fin", fin);
         if (prev.en !== e.en) return falla("CIERRE_INVALIDO", "el fin no tiene el momento de su acción", fin);
       }
     }

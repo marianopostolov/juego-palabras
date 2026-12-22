@@ -98,6 +98,11 @@ test("NU-15: huella — vectores, determinismo, orden significativo y errores de
   rechaza(conexiones({ palabras: [...ids, "a1"].map((id) => ({ id, texto: id })) }), /duplicado/);
   const dosGrupos = (conexiones().contenido as any).grupos.map((g: any, i: number) => (i === 1 ? { ...g, ids: ["a1", "b2", "b3", "b4"] } : g));
   rechaza(conexiones({ grupos: dosGrupos }), /más de un grupo|ningún grupo/);
+  // D-8: mismo nivel y mismo primer id → el mensaje dice qué pasa (antes: "duplicado o sin desempate")
+  const mismoNivel = (conexiones().contenido as any).grupos.map((g: any, i: number) => (i === 1 ? { nivel: 1, ids: ["a1", "b2", "b3", "b4"] } : g));
+  rechaza(conexiones({ grupos: mismoNivel }), /el id "a1" aparece en más de un grupo/);
+  const vacios = [...(conexiones().contenido as any).grupos, { nivel: 5, ids: [] }, { nivel: 5, ids: [] }];
+  rechaza(conexiones({ grupos: vacios }), /grupo sin ids en el nivel 5/);
   rechaza(conexiones({ ordenGrilla: ids.slice(1) }), /ordenGrilla/);
   rechaza(conexiones({ ordenGrilla: [...ids.slice(1), "a2"] }), /ordenGrilla/);
   rechaza(palabraOculta({ lexico: { id: "x", huella: "XYZ" } }), /formato/);

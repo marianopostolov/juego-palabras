@@ -68,6 +68,8 @@ export interface Vista {
   readonly secuencia: number;
   /** El cierre por tiempo corresponde pero no está guardado: hay que llamar a `sincronizar`. */
   readonly cierrePendiente: boolean;
+  /** Puntos asegurados; null mientras la versión de puntuación no tenga fórmula (enmienda A-5). */
+  readonly puntosAsegurados: number | null;
   readonly tablero: unknown;
 }
 
@@ -91,6 +93,16 @@ export interface ContextoEvaluacion {
   readonly versionReglas: number;
   readonly contexto: string;
   readonly en: number;
+}
+
+/**
+ * Fórmula de puntuación de una disciplina y versión (R-7: separada de las reglas). Devuelve los
+ * puntos asegurados, un entero entre 0 y 1000. Las fórmulas reales llegan en E3.6b.
+ */
+export interface ReglasPuntuacion {
+  readonly disciplina: string;
+  readonly version: number;
+  asegurados(cabecera: Cabecera, eventos: readonly Evento[]): number;
 }
 
 /** Contrato que cumple cada disciplina (E3.2 a E3.5). El núcleo no importa ninguna. */

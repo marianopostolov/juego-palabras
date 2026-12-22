@@ -26,7 +26,7 @@ export type Descriptor =
    * Colección sin orden significativo: se ordena con `orden` (sobre los elementos ya
    * canónicos). Dos elementos que comparan igual son un duplicado: ErrorContenido.
    */
-  | { readonly t: "conjunto"; readonly de: Descriptor; readonly orden: (a: any, b: any) => number };
+  | { readonly t: "conjunto"; readonly de: Descriptor; readonly orden: (a: any, b: any) => number; readonly empate?: (a: any, b: any) => string };
 
 export type Valor = string | number | Valor[] | { [clave: string]: Valor };
 
@@ -72,7 +72,7 @@ export function canonizar(v: unknown, d: Descriptor, ruta = ""): Valor {
       const ordenados = [...elementos].sort(d.orden);
       for (let i = 1; i < ordenados.length; i++) {
         if (d.orden(ordenados[i - 1], ordenados[i]) === 0) {
-          throw new ErrorContenido(ruta, `elemento duplicado o sin desempate: ${serializar(ordenados[i])}`);
+          throw new ErrorContenido(ruta, d.empate ? d.empate(ordenados[i - 1], ordenados[i]) : `elemento duplicado: ${serializar(ordenados[i])}`);
         }
       }
       return ordenados;
