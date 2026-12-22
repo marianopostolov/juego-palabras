@@ -11,6 +11,6 @@
   },
   "scripts": {
     "content:validate": "node --experimental-strip-types --no-warnings tools/content/validate.ts data/dicc.tsv content/dias",
-    "test": "node --experimental-strip-types --no-warnings --test tools/content/validator.test.ts \"packages/engine/test/*.test.ts\""
+    "test": "node --experimental-strip-types --no-warnings --test tools/content/validator.test.ts tools/dictionary/build.test.ts \"packages/engine/test/*.test.ts\""
   }
 }
