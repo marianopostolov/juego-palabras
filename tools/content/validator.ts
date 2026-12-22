@@ -3,6 +3,7 @@
 // Errores = bloquean el paso a "en-revision" o "programado". Avisos = decide una persona.
 
 import { TRANSICIONES, type Desafio, type Disciplina, type Estado } from "../../content/schema/types.ts";
+import { normalizar } from "../../packages/engine/src/texto/index.ts";
 
 export type Hallazgo = { nivel: "ERROR" | "AVISO"; id: string; msg: string };
 export type Diccionario = Map<string, { formas: string[]; z: number }>;
@@ -38,11 +39,8 @@ export interface Opciones {
   carpeta?: WeakMap<object, string>;
 }
 
-/** Minúsculas, sin tildes ni diéresis; la ñ se conserva como letra distinta. */
-export function normalizar(s: string): string {
-  return s.toLowerCase().replace(/ñ/g, "\u0000").normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").replace(/\u0000/g, "ñ");
-}
+// R-11 (E2): normalizar vive en el motor y el validador la usa desde ahí (una sola definición).
+export { normalizar };
 
 /** Lee el TSV del diccionario: forma_normalizada \t formas|separadas \t frecuencia_zipf */
 export function parsearDiccionario(tsv: string): Diccionario {
