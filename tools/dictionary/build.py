@@ -6,7 +6,7 @@ import sys, unicodedata, json
 from wordfreq import zipf_frequency
 src, out = sys.argv[1], sys.argv[2]
 def norm(w):
-    w = w.lower().replace('ñ','\x00')
+    w = unicodedata.normalize('NFC', w).lower().replace('ñ','\x00')  # NFC primero: una ñ en NFD (n + U+0303) no debe perder la tilde
     w = ''.join(c for c in unicodedata.normalize('NFD', w) if unicodedata.category(c) != 'Mn')
     return w.replace('\x00','ñ')
 seen = {}
