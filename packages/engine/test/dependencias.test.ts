@@ -25,6 +25,8 @@ const PERMITIDOS: Record<string, string[]> = {
   "lexico": [],
   "contenido/huella": [],
   "nucleo": ["contenido/huella"],
+  // E3.2 (E2 §1.2): una disciplina usa nucleo, texto y lexico; contenido/huella para su descriptor del esquema 1.
+  "disciplinas/palabra-oculta": ["nucleo", "texto", "lexico", "contenido/huella"],
 };
 const moduloDe = (r: string) => Object.keys(PERMITIDOS).find((m) => r === m || r.startsWith(m + "/"));
 

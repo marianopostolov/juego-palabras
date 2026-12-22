@@ -272,6 +272,9 @@ export function crearNucleo(disciplinas: readonly ReglasDisciplina<any>[], puntu
       throw e;
     }
     if (valor !== cabecera.huella.valor) return falla("CONTENIDO_DISTINTO", "la huella no coincide con la original");
+    // 6b. El entorno de la disciplina (p. ej., el léxico) es el que declara la definición (enmienda B-4).
+    const entorno = reglas.verificarEntorno?.(definicion.contenido) ?? null;
+    if (entorno !== null) return falla("CONTENIDO_DISTINTO", `el entorno no es el de la definición: ${entorno}`);
 
     // 7. Estructura de cada evento (desviación declarada: no tiene fila propia en §1.4).
     if (!Array.isArray(eventos)) return falla("EVENTO_NO_VALIDO", "la lista de eventos no es una lista");

@@ -119,6 +119,12 @@ export interface ReglasDisciplina<E = unknown> {
   readonly huella: Readonly<Record<number, DescriptorDisciplina>>;
   /** Estructura de juego (cantidades, etc.). Devuelve un motivo si no es válida. */
   verificarContenido(contenido: unknown): string | null;
+  /**
+   * Opcional. ¿El entorno inyectado en la disciplina (por ejemplo, el léxico) es el que declara el
+   * contenido? Devuelve un motivo si no. `reconstruir` lo llama después de la huella y una
+   * discrepancia da `CONTENIDO_DISTINTO` (enmienda B-4).
+   */
+  verificarEntorno?(contenido: unknown): string | null;
   estadoInicial(contenido: unknown, parametros: Parametros, versionReglas: number): E;
   evaluar(estado: E, accion: unknown, ctx: ContextoEvaluacion): Evaluacion<E>;
   proyectar(estado: E, visibilidad: Visibilidad, ciclo: Ciclo): unknown;
