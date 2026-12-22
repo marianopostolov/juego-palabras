@@ -20,13 +20,13 @@ function buscarPython(): string | null {
 const PYTHON = buscarPython();
 const SIN_PYTHON = PYTHON ? false : "no hay Python 3 en esta máquina";
 
-/** Llama a norm() o preparar() de build.py con cada entrada; ida y vuelta en JSON ASCII. */
+/** Llama a norm() o preparar() de build.py con cada entrada. Entra JSON en UTF-8 (bytes); sale JSON ASCII (\\uXXXX). */
 function py(funcion: "norm" | "preparar", entradas: string[]): unknown[] {
   const codigo = [
     "import sys, json",
     "sys.path.insert(0, sys.argv[1])",
     "import build",
-    "datos = json.loads(sys.stdin.read())",
+    "datos = json.loads(sys.stdin.buffer.read().decode('utf-8'))",  // bytes UTF-8: en Windows sys.stdin usa la página de códigos local
     `print(json.dumps([build.${funcion}(x) for x in datos]))`,
   ].join("\n");
   const r = spawnSync(PYTHON!, ["-I", "-B", "-c", codigo, DIR], { input: JSON.stringify(entradas), encoding: "utf-8" });
