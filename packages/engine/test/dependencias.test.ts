@@ -31,6 +31,8 @@ const PERMITIDOS: Record<string, string[]> = {
   "disciplinas/conexiones": ["nucleo", "texto", "contenido/huella"],
   // E3.4: Constructor no usa lexico (R-8).
   "disciplinas/constructor": ["nucleo", "texto", "contenido/huella"],
+  // E3.5: Contrarreloj no usa lexico (P-11: solo la respuesta editorial).
+  "disciplinas/contrarreloj": ["nucleo", "texto", "contenido/huella"],
 };
 const moduloDe = (r: string) => Object.keys(PERMITIDOS).find((m) => r === m || r.startsWith(m + "/"));
 
